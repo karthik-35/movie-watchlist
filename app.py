@@ -39,13 +39,15 @@ import database as db
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-secret-change-me")
+app.secret_key = os.getenv("FLASK_SECRET_KEY", "")
+if len(app.secret_key.strip().encode("utf-8")) < 32:
+    raise RuntimeError("Set FLASK_SECRET_KEY to a private random value of at least 32 bytes.")
 
 TMDB_BASE = "https://api.themoviedb.org/3"
 TMDB_KEY  = os.getenv("TMDB_API_KEY", "")
 
-OMDB_BASE = "http://www.omdbapi.com/"
-OMDB_KEY  = os.getenv("OMDB_API_KEY", "f524fe17")
+OMDB_BASE = "https://www.omdbapi.com/"
+OMDB_KEY  = os.getenv("OMDB_API_KEY", "").strip()
 
 LANGUAGE_NAMES = {
     "hi": "Hindi",   "ko": "Korean",   "es": "Spanish",
@@ -400,7 +402,7 @@ def api_detail(media_type, tmdb_id):
 
     # OMDB rating — fetch IMDB score using the IMDB ID
     imdb_rating = None
-    if imdb_id:
+    if imdb_id and OMDB_KEY:
         try:
             omdb_resp = requests.get(
                 OMDB_BASE,
@@ -651,4 +653,4 @@ def api_remove():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=False, port=5001)
